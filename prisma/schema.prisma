@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  processing
+  completed
+  failed
+}
+
+enum ConversationMode {
+  free
+  rag
+}
+
+enum MessageRole {
+  user
+  assistant
+  system
+}
+
+model User {
+  id             String         @id @default(uuid())
+  email          String         @unique
+  passwordHash   String
+  nickname       String
+  avatarUrl      String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  knowledgeBases KnowledgeBase[]
+  conversations  Conversation[]
+}
+
+model KnowledgeBase {
+  id          String         @id @default(uuid())
+  userId      String
+  name        String
+  description String?
+  isPublic    Boolean        @default(false)
+  color       String         @default("#2563eb")
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents   Document[]
+  conversations Conversation[]
+
+  @@index([userId, deletedAt])
+}
+
+model Document {
+  id          String         @id @default(uuid())
+  kbId        String
+  userId      String
+  title       String
+  fileName    String
+  fileType    String
+  fileSize    Int
+  storageKey  String
+  status      DocumentStatus @default(processing)
+  progress    Int            @default(0)
+  parsedText  String?        @db.Text
+  errorMessage String?
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  knowledgeBase KnowledgeBase @relation(fields: [kbId], references: [id], onDelete: Cascade)
+  chunks      DocumentChunk[]
+  citations   Citation[]
+
+  @@index([kbId, deletedAt])
+  @@index([userId, deletedAt])
+}
+
+model DocumentChunk {
+  id          String   @id @default(uuid())
+  documentId  String
+  kbId        String
+  index       Int
+  content     String   @db.Text
+  tokenCount  Int
+  embedding   Unsupported("vector(1536)")?
+  createdAt   DateTime @default(now())
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  citations   Citation[]
+
+  @@index([kbId])
+  @@index([documentId])
+}
+
+model Conversation {
+  id        String           @id @default(uuid())
+  userId    String
+  kbId      String?
+  title     String
+  mode      ConversationMode @default(rag)
+  deletedAt DateTime?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  knowledgeBase KnowledgeBase? @relation(fields: [kbId], references: [id], onDelete: SetNull)
+  messages  Message[]
+
+  @@index([userId, deletedAt, updatedAt])
+  @@index([kbId])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String       @db.Text
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  citations      Citation[]
+
+  @@index([conversationId, createdAt])
+}
+
+model Citation {
+  id         String        @id @default(uuid())
+  messageId  String
+  documentId String
+  chunkId    String
+  quote      String        @db.Text
+  message    Message       @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  document   Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunk      DocumentChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+}
+
+model GraphNode {
+  id        String   @id @default(uuid())
+  kbId      String
+  neo4jId   String   @unique
+  label     String
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([kbId])
+}
+
+model GraphEdge {
+  id        String   @id @default(uuid())
+  kbId      String
+  neo4jId   String   @unique
+  sourceId  String
+  targetId  String
+  relation  String
+  weight    Float    @default(1)
+  createdAt DateTime @default(now())
+
+  @@index([kbId])
+}

@@ -1,0 +1,66 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+    DatabaseIcon,
+  FileTextIcon,
+  LayoutDashboardIcon,
+  MessageSquareIcon,
+  NetworkIcon,
+  Trash2Icon,
+} from "lucide-react"
+
+import {
+    SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
+
+const navItems = [
+  { title: "工作台", url: "/dashboard", icon: LayoutDashboardIcon },
+  { title: "知识库", url: "/knowledge-base", icon: DatabaseIcon },
+  { title: "文档", url: "/documents", icon: FileTextIcon },
+  { title: "聊天", url: "/chat", icon: MessageSquareIcon },
+  { title: "图谱", url: "/graph", icon: NetworkIcon },
+  { title: "回收站", url: "/recycle-bin", icon: Trash2Icon },
+]
+
+export function NavMain() {
+  const pathname = usePathname()
+
+ const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+ 
+  return (
+    <SidebarContent className="py-3">
+    <SidebarGroup>
+      <SidebarGroupContent>
+        <SidebarMenu className="gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <SidebarMenuItem key={item.url}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive(item.url)}
+                  tooltip={item.title}
+                  className="h-10 rounded-md data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground"
+                >
+                  <Link href={item.url}>
+                    <Icon className="h-4 w-4" />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+    </SidebarContent>
+  )
+}
