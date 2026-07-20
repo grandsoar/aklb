@@ -11,8 +11,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <Sidebar {...props}>
             <SiderHeader />
             <NavMain />
-            <SiderFooter />
-            <SidebarRail />
+            {/* <SiderFooter /> */}
+            {/* <SidebarRail /> */}
         </Sidebar>
     )
 }

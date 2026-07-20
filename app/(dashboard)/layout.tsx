@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/sidebar"
 
 
-export default function DashboardLayout({children}: {children: React.ReactNode}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider
       style={
@@ -19,7 +19,9 @@ export default function DashboardLayout({children}: {children: React.ReactNode})
       <AppSidebar collapsible="icon" />
       <SidebarInset>
         <SiteHeader />
-        {children}
+        <div className="h-[calc(100vh-56px)] overflow-y-auto">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

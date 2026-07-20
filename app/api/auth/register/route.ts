@@ -52,7 +52,8 @@ export async function POST(request: Request) {
     })
 
     // 4. 创建会话（JWT 等）
-    await createSession(user)
+    const sessionUser = { ...user, createdAt: user.createdAt.toISOString() }
+    await createSession(sessionUser)
 
     return Response.json(user)
   } catch (error) {

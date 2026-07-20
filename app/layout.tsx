@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI 个人知识库",
-  description: "面向个人知识管理的全栈 AI RAG 工作台",
+  title: "AI 知识库 - 个人智能知识管理",
+  description: "基于 RAG 的个人知识管理全栈应用，支持知识库管理、智能问答、知识图谱可视化",
 };
 
 export default function RootLayout({

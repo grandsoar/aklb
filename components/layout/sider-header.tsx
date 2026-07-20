@@ -7,7 +7,7 @@ export default function SiderHeader() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
             <BrainCircuit className="h-4.5 w-4.5 text-primary-foreground" />
           </div>
-            <span className="overflow-hidden whitespace-nowrap text-md font-semibold text-sidebar-foreground">AI KLB</span>
+            <span className="overflow-hidden whitespace-nowrap text-md font-semibold text-sidebar-foreground">AI 知识库</span>
         </SidebarHeader>
     )
 }

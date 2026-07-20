@@ -1,7 +1,6 @@
 import { createSession, jsonError } from "@/lib/auth"
-import { hasCredential, verifyPassword } from "@/lib/credentials"
-import { findOrCreateLoginUser } from "@/lib/mock-data"
 import prisma from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
   try {
@@ -12,20 +11,21 @@ export async function POST(request: Request) {
     if (!email || !email.includes("@")) {
       return Response.json({ error: "请输入有效邮箱" }, { status: 400 })
     }
-    if (!hasCredential(email)) {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
       return Response.json({ error: "账号不存在，请先注册" }, { status: 401 })
     }
-    if (!(await verifyPassword(email, password))) {
+    //验证密码
+     const isPasswordValid = await bcrypt.compare(password, user.passwordHash)
+    if (!isPasswordValid) {
       return Response.json({ error: "邮箱或密码错误" }, { status: 401 })
     }
 
-    const user = await prisma.user.findUnique({ where: { email } })
-    if (!user) {
-      throw new Error("用户不存在")
-    }
-    await createSession(user)
+    const { passwordHash, ...safeUser } = user
+    const sessionUser = { ...safeUser, createdAt: safeUser.createdAt.toISOString() }
+    await createSession(sessionUser)
 
-    return Response.json(user)
+    return Response.json(safeUser)
   } catch (error) {
     return jsonError(error)
   }

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { LogOut, Moon, PanelLeft, Sun, UserRound } from "lucide-react"
+import { Bell, LogOut, Moon, PanelLeft, Sun, UserRound } from "lucide-react"
 import { useTheme } from "next-themes"
 import { toast } from "sonner"
 
@@ -50,7 +50,17 @@ export default function SiteHeader() {
         <div className="hidden text-sm text-muted-foreground md:block">AI 个人知识库工作台</div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" className="relative rounded-md" aria-label="通知">
+              <Bell className="size-4" />
+              <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-destructive" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>暂无新通知</TooltipContent>
+        </Tooltip>
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-md" onClick={() => setTheme(isDark ? "light" : "dark")} aria-label="切换主题">

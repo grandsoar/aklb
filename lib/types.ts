@@ -3,7 +3,7 @@ export type User = {
   email: string
   nickname: string
   avatarUrl?: string | null
-  createdAt: Date
+  createdAt: string
 }
 
 export type DashboardStats = {
@@ -23,6 +23,11 @@ export type Activity = {
 
 export type DashboardOverview = {
   stats: DashboardStats
+  documentStatus: {
+    processing: number
+    completed: number
+    failed: number
+  }
   activities: Activity[]
   recentChats: ChatConversation[]
 }
@@ -52,8 +57,11 @@ export type DocumentItem = {
   status: DocumentStatus
   progress: number
   storageKey: string
-  parsedText: string
+  url?: string
+  parsedText: string | null
+  errorMessage?: string | null
   chunkCount: number
+  chunks: DocumentChunk[]
   createdAt: string
   updatedAt: string
   deletedAt: string | null

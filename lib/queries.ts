@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { apiClient } from "@/lib/api-client"
 import type {
   ChatConversation,
+  ChatMessage,
   DashboardOverview,
   DocumentItem,
   GraphPayload,
@@ -42,7 +43,7 @@ export function useKnowledgeBasesQuery() {
 export function useCreateKnowledgeBaseMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { name: string; description?: string; isPublic: boolean }) =>
+    mutationFn: (body: { name: string; description?: string; isPublic: boolean; color?: string }) =>
       apiClient<KnowledgeBase>("/api/knowledge-bases", { method: "POST", body }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.knowledgeBases })
@@ -54,7 +55,7 @@ export function useCreateKnowledgeBaseMutation() {
 export function useUpdateKnowledgeBaseMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { id: string; name?: string; description?: string; isPublic?: boolean; action?: "delete" | "restore" }) =>
+    mutationFn: (body: { id: string; name?: string; description?: string; isPublic?: boolean; color?: string; action?: "delete" | "restore" }) =>
       apiClient<KnowledgeBase>("/api/knowledge-bases", { method: "PATCH", body }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.knowledgeBases })
@@ -72,13 +73,15 @@ export function useDocumentsQuery(kbId?: string, search?: string) {
   return useQuery({
     queryKey: queryKeys.documents(kbId, search),
     queryFn: () => apiClient<DocumentItem[]>(`/api/documents${suffix}`),
+    refetchInterval: (query) =>
+      query.state.data?.some((document) => document.status === "processing") ? 3_000 : false,
   })
 }
 
 export function useCreateDocumentMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { kbId: string; fileName: string; fileType: string; fileSize: number }) =>
+    mutationFn: (body: { kbId: string; fileName: string; fileType: string; fileSize: number, storageKey: string }) =>
       apiClient<DocumentItem>("/api/documents", { method: "POST", body }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["documents"] })
@@ -111,6 +114,26 @@ export function useCreateConversationMutation() {
     mutationFn: (body: { title: string; mode: "free" | "rag"; kbId?: string | null }) =>
       apiClient<ChatConversation>("/api/chat/conversations", { method: "POST", body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.conversations }),
+  })
+}
+
+export function useDeleteConversationMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { id: string; action: "delete" | "restore" }) =>
+      apiClient<{ ok: true }>("/api/chat/conversations", { method: "PATCH", body }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.conversations })
+      queryClient.invalidateQueries({ queryKey: queryKeys.trash })
+    },
+  })
+}
+
+export function useMessagesQuery(conversationId: string | null) {
+  return useQuery({
+    queryKey: ["messages", conversationId ?? "none"],
+    queryFn: () => apiClient<ChatMessage[]>(`/api/chat/messages?conversationId=${conversationId}`),
+    enabled: !!conversationId,
   })
 }
 
